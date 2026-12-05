@@ -112,8 +112,8 @@ lab=text_layer('DIREÇÃO',dl,WHITE); lab=lab.resize((int(lab.width*0.62),int(la
 pad=12
 chip=Image.new('RGBA',(lab.width+pad*2,lab.height+pad),RED+(255,))
 chip.paste(Image.new('RGBA',lab.size,WHITE+(255,)),(pad,pad//2),lab)
-canvas.alpha_composite(chip,(60,994))
-paint(canvas,cd,(60+chip.width+16,994+(chip.height-cd.height)//2),WHITE)
+
+
 
 # ---------- 5. FOTOS (pixels originais; só máscara) nos cantos inferiores
 def cut(fn,mn):
