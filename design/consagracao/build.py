@@ -68,13 +68,13 @@ anton=F('Anton-Regular.ttf',400)
 
 # ---------- 2. TÍTULO monumental (duas linhas, alto e condensado, sobrepostas)
 L1=text_layer('CONSA',anton,WHITE,1000,360)
-L2=text_layer('GRAÇÃO',anton,WHITE,1000,330)
+L2=text_layer('GRAÇÃO',anton,WHITE,1000,300)
 x0=40
 # eco vazado vermelho atrás (profundidade tipográfica, sem 3D)
 paint(canvas,outline(L1,2),(x0-10,180),RED)
 paint(canvas,L1,(x0,190),WHITE)
-paint(canvas,outline(L2,2),(x0+10,538),WHITE)
-paint(canvas,L2,(x0,552),RED)
+paint(canvas,outline(L2,2),(x0+10,566),WHITE)
+paint(canvas,L2,(x0,580),RED)
 # sobreposição: faixa onde as duas linhas se cruzam troca de cor (recorte tipográfico)
 ov_top,ov_bot=540,550
 strip=L1.crop((0,ov_top-190,1000,ov_bot-190))
@@ -103,7 +103,7 @@ rbd.rectangle([0,0,26,86],fill=RED+(255,))
 sx=(1160-sub.width)//2
 rb.paste(Image.new('RGBA',sub.size,WHITE+(255,)),(sx,17),sub)
 rb=rb.rotate(-1.6,resample=Image.BICUBIC,expand=True)
-canvas.alpha_composite(rb,(-40,880))
+canvas.alpha_composite(rb,(-40,895))
 # direção
 cd=text_layer('CÍRCULO DE ORAÇÃO',F('ArchivoBlack-Regular.ttf',60),WHITE)
 cd=cd.resize((int(cd.width*0.40),int(cd.height*0.40)),Image.LANCZOS)
@@ -112,8 +112,8 @@ lab=text_layer('DIREÇÃO',dl,WHITE); lab=lab.resize((int(lab.width*0.62),int(la
 pad=12
 chip=Image.new('RGBA',(lab.width+pad*2,lab.height+pad),RED+(255,))
 chip.paste(Image.new('RGBA',lab.size,WHITE+(255,)),(pad,pad//2),lab)
-canvas.alpha_composite(chip,(60,982))
-paint(canvas,cd,(60+chip.width+16,982+(chip.height-cd.height)//2),WHITE)
+canvas.alpha_composite(chip,(60,994))
+paint(canvas,cd,(60+chip.width+16,994+(chip.height-cd.height)//2),WHITE)
 
 # ---------- 5. FOTOS (pixels originais; só máscara) nos cantos inferiores
 def cut(fn,mn):
