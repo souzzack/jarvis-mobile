@@ -82,7 +82,7 @@ strip=L1.crop((0,ov_top-190,1000,ov_bot-190))
 
 # ---------- 3. HORÁRIO (topo)
 f=F('Anton-Regular.ttf',150)
-a=text_layer('07H',f,WHITE); b=text_layer('10H',f,WHITE)
+a=text_layer('07H',f,WHITE); b=text_layer('08H',f,WHITE)
 bars=110; gap=26
 tw=a.width+gap+bars+gap+b.width
 tx=(W-tw)//2; ty=44
