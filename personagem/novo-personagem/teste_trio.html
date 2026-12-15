@@ -1,0 +1,214 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- TESTE DESCARTÁVEL: três candidatos a personagem novo em voxel. Uso: teste_trio.html?c=robo|ovelha|pardal -->
+<style>
+  @font-face { font-family: M; src: url(../node_modules/@fontsource/montserrat/files/montserrat-latin-800-normal.woff2); font-weight: 800; }
+  html, body { margin: 0; width: 1080px; height: 1350px; overflow: hidden; background: #1b1430; }
+  canvas { display: block; }
+  #rotulo { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font: 800 64px M, sans-serif; color: #fff; letter-spacing: 2px; }
+  #sub { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; font: 800 30px M, sans-serif; color: #cbb8ff; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="rotulo"></div><div id="sub"></div>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const qual = new URLSearchParams(location.search).get('c') || 'robo';
+const W = 1080, H = 1350;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+{ // fundo em degradê
+  const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#3a2a66'); gr.addColorStop(1, '#140f24');
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t;
+}
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.25;
+scene.add(new THREE.HemisphereLight(0xb7a6ff, 0x221838, 0.9));
+const key = new THREE.DirectionalLight(0xfff0dd, 2.6); key.position.set(-3, 6, 5); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -3, right: 3, top: 4, bottom: -2 });
+key.shadow.normalBias = 0.02; scene.add(key);
+{ const r1 = new THREE.DirectionalLight(0xa07bff, 3.2); r1.position.set(4, 3, -4); scene.add(r1); const r2 = new THREE.DirectionalLight(0xff7fb6, 1.2); r2.position.set(-5, 2, -3); scene.add(r2); }
+const chao = new THREE.Mesh(new THREE.CircleGeometry(2.6, 64), new THREE.MeshStandardMaterial({ color: 0x2a2046, roughness: 0.9 }));
+chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; scene.add(chao);
+
+// ===== motor de voxel =====
+const U = 0.05; // tamanho do cubinho
+const vox = new Map(); const glow = new Set();
+const K = (x, y, z) => `${x},${y},${z}`;
+const hex = c => new THREE.Color(c);
+function set(x, y, z, c, brilha = false) { const k = K(x, y, z); vox.set(k, hex(c)); brilha ? glow.add(k) : glow.delete(k); }
+function del(x, y, z) { vox.delete(K(x, y, z)); glow.delete(K(x, y, z)); }
+function caixa(x0, y0, z0, x1, y1, z1, c, b) { for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) set(x, y, z, typeof c === 'function' ? c(x, y, z) : c, b); }
+function elipse(cx, cy, cz, rx, ry, rz, c, b, ruido = 0) {
+  for (let x = Math.floor(cx - rx - 2); x <= cx + rx + 2; x++) for (let y = Math.floor(cy - ry - 2); y <= cy + ry + 2; y++) for (let z = Math.floor(cz - rz - 2); z <= cz + rz + 2; z++) {
+    const d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 + ((z - cz) / rz) ** 2;
+    const n = ruido ? ruido * (Math.sin(x * 1.7 + y * 0.9) * Math.cos(z * 1.3 - y * 0.7) + Math.sin(x * 0.6 - z * 1.1)) : 0;
+    if (d <= 1 + n) set(x, y, z, typeof c === 'function' ? c(x, y, z) : c, b);
+  }
+}
+function pinta(cond, c) { for (const [k] of vox) { const [x, y, z] = k.split(',').map(Number); if (cond(x, y, z)) vox.set(k, hex(typeof c === 'function' ? c(x, y, z) : c)); } }
+// olho grande de desenho: branco, íris, pupila, dois brilhos
+function olho(cx, cy, cz, r, iris, dir = 1) {
+  elipse(cx, cy, cz, r * 0.85, r, r * 0.55, 0xfbfbf5);
+  elipse(cx + dir * 0.4, cy - 0.6, cz + r * 0.35, r * 0.6, r * 0.7, r * 0.35, iris);
+  elipse(cx + dir * 0.5, cy - 0.8, cz + r * 0.5, r * 0.35, r * 0.42, r * 0.3, 0x111018);
+  set(Math.round(cx + dir * 0.5 - r * 0.25), Math.round(cy + r * 0.2), Math.round(cz + r * 0.75), 0xffffff, true);
+  set(Math.round(cx + dir * 0.5 - r * 0.25) + 1, Math.round(cy + r * 0.2), Math.round(cz + r * 0.75), 0xffffff, true);
+  set(Math.round(cx + dir * 0.5 - r * 0.25), Math.round(cy + r * 0.2) + 1, Math.round(cz + r * 0.75), 0xffffff, true);
+  set(Math.round(cx + dir * 0.5 + r * 0.3), Math.round(cy - r * 0.45), Math.round(cz + r * 0.7), 0xffffff, true);
+}
+const varia = (c, a = 0.06) => (x, y, z) => { const h = Math.sin(x * 12.99 + y * 78.23 + z * 37.71) * 43758.5; const f = 1 + a * (2 * (h - Math.floor(h)) - 1); return hex(c).multiplyScalar(f); };
+
+// ===== os três candidatos =====
+const fichas = {
+  robo: ['1 · BITU', 'robozinho de corda com rosto de tela'],
+  ovelha: ['2 · LÃ', 'ovelhinha perdida'],
+  pardal: ['3 · PIU', 'pardalzinho'],
+};
+
+if (qual === 'robo') {
+  const lata = 0xd8443a, creme = 0xf0e4c6, ouro = 0xf2b53a, aco = 0x8f97a8, escuro = 0x2a2633;
+  // pés e pernas
+  for (const s of [-1, 1]) { caixa(s * 6 - 4, 0, -5, s * 6 + 4, 2, 6, varia(escuro)); caixa(s * 6 - 2, 3, -2, s * 6 + 2, 9, 2, varia(aco)); }
+  // corpo de lata com faixas
+  caixa(-11, 10, -7, 11, 27, 7, varia(lata, 0.04));
+  caixa(-11, 10, -7, 11, 11, 7, varia(creme)); caixa(-11, 26, -7, 11, 27, 7, varia(creme));
+  // painel do peito com mostradores
+  caixa(-7, 14, 8, 7, 23, 8, varia(creme));
+  elipse(-3, 19, 9, 2.2, 2.2, 0.6, 0x3ad0c0, true); elipse(3, 19, 9, 2.2, 2.2, 0.6, 0xffd060, true);
+  caixa(-5, 15, 9, 5, 15, 9, escuro);
+  for (const [x, y] of [[-10, 25], [10, 25], [-10, 12], [10, 12]]) set(x, y, 8, ouro);
+  // chave de corda nas costas
+  caixa(-1, 18, -11, 1, 20, -8, ouro);
+  elipse(-4, 19, -12, 3, 3.2, 0.8, ouro); elipse(4, 19, -12, 3, 3.2, 0.8, ouro); caixa(-1, 17, -12, 1, 21, -12, ouro);
+  // braços com garra
+  for (const s of [-1, 1]) {
+    elipse(s * 13, 24, 0, 2.5, 2.5, 2.5, varia(aco));
+    caixa(s * 13 - 1, 13, -1, s * 13 + 1, 23, 1, varia(aco));
+    caixa(s * 13 - 2, 10, -2, s * 13 + 2, 12, 2, varia(escuro)); caixa(s * 13 - 2, 7, -2, s * 13 - 1, 9, 2, escuro); caixa(s * 13 + 1, 7, -2, s * 13 + 2, 9, 2, escuro);
+  }
+  // pescoço e cabeça de TV
+  caixa(-3, 28, -3, 3, 29, 3, varia(aco));
+  caixa(-13, 30, -9, 13, 51, 9, varia(creme, 0.04));
+  caixa(-14, 31, -8, 14, 50, 8, varia(creme, 0.04)); caixa(-12, 52, -8, 12, 52, 8, varia(creme, 0.04));
+  // moldura e tela
+  caixa(-11, 33, 9, 11, 48, 10, varia(lata));
+  caixa(-9, 35, 10, 9, 46, 10, 0x0e1a24);
+  // rosto na tela: olhos enormes e sorriso, em pixel brilhante
+  const tela = 0x7ff5e6;
+  for (const ox of [-5, 5]) { caixa(ox - 2, 39, 11, ox + 2, 44, 11, tela, true); set(ox - 1, 43, 12, 0xffffff, true); set(ox - 1, 42, 12, 0xffffff, true); set(ox, 43, 12, 0xffffff, true); caixa(ox, 39, 11, ox + 1, 40, 11, 0x0e1a24); }
+  caixa(-3, 36, 11, 3, 36, 11, tela, true); set(-4, 37, 11, tela, true); set(4, 37, 11, tela, true);
+  set(-8, 38, 11, 0xff7fb6, true); set(-7, 38, 11, 0xff7fb6, true); set(7, 38, 11, 0xff7fb6, true); set(8, 38, 11, 0xff7fb6, true);
+  // parafusos, botão e antena
+  for (const [x, y] of [[-12, 49], [12, 49], [-12, 34], [12, 34]]) set(x, y, 10, ouro);
+  caixa(11, 40, 10, 13, 42, 10, ouro);
+  caixa(0, 53, -1, 0, 59, 0, aco); elipse(0, 61, 0, 2.2, 2.2, 2.2, 0xff5050, true);
+}
+
+if (qual === 'ovelha') {
+  const la = 0xf4efe4, cara = 0x3b2f2c, rosa = 0xf2a0a8;
+  // pernas
+  for (const [x, z] of [[-7, -9], [7, -9], [-7, 8], [7, 8]]) { caixa(x - 2, 0, z - 2, x + 2, 2, z + 2, varia(0x1e1818)); caixa(x - 2, 3, z - 2, x + 1, 12, z + 1, varia(cara)); }
+  // corpo de lã fofa
+  elipse(0, 22, 0, 14, 11, 16, varia(la, 0.07), false, 0.12);
+  for (const [x, y, z] of [[-9, 29, 6], [8, 30, -4], [0, 32, -10], [-6, 31, -6], [10, 24, 9], [-12, 20, -8], [0, 30, 10]]) elipse(x, y, z, 5, 4, 5, varia(la, 0.07), false, 0.1);
+  // cabeça escura à frente
+  elipse(0, 27, 18, 8, 9, 7, varia(cara, 0.05));
+  elipse(0, 22, 22, 5, 4, 4, varia(0x4a3b37, 0.04));
+  set(-1, 23, 26, rosa); set(1, 23, 26, rosa); caixa(-1, 20, 25, 1, 20, 25, 0x1a1414);
+  // orelhas caídas
+  for (const s of [-1, 1]) { elipse(s * 10, 29, 17, 4, 1.5, 2.2, varia(cara)); elipse(s * 10.5, 29, 18.5, 2.5, 0.8, 1, rosa); }
+  // topete de lã
+  elipse(0, 36, 16, 6, 3, 5, varia(la, 0.07), false, 0.15); elipse(-3, 38, 15, 3, 2, 3, varia(la, 0.07)); elipse(3, 37, 17, 3, 2, 3, varia(la, 0.07));
+  // olhões
+  olho(-4, 29, 23, 3.2, 0x6a4a2a, 1); olho(4, 29, 23, 3.2, 0x6a4a2a, -1);
+  // rabinho
+  elipse(0, 24, -17, 3, 3, 3, varia(la, 0.07));
+}
+
+if (qual === 'pardal') {
+  const marrom = 0x8c5a34, escuroP = 0x5a3820, barriga = 0xe9d4ae, cinza = 0xb8b2a8, bico = 0xe9a83c;
+  // perninhas
+  for (const s of [-1, 1]) { caixa(s * 4, 0, 0, s * 4, 6, 0, bico); caixa(s * 4 - 1, 0, 1, s * 4 + 1, 0, 3, bico); }
+  // corpo redondo
+  elipse(0, 17, 0, 12, 11, 13, varia(marrom, 0.08));
+  pinta((x, y, z) => z > 3 && y < 20 && Math.abs(x) < 10, varia(barriga, 0.06));
+  // asas com listras
+  for (const s of [-1, 1]) {
+    elipse(s * 11, 18, -2, 3, 8, 10, (x, y, z) => ((z + y) % 4 === 0 ? hex(0x2e1c10) : varia(escuroP, 0.08)(x, y, z)));
+    elipse(s * 11.5, 13, -8, 2, 4, 5, (x, y, z) => (z % 3 === 0 ? hex(barriga) : varia(escuroP)(x, y, z)));
+  }
+  // cauda
+  for (let i = 0; i < 9; i++) caixa(-3, 14 + Math.floor(i / 2), -13 - i, 3, 15 + Math.floor(i / 2), -13 - i, varia(escuroP, 0.1));
+  // cabeça
+  elipse(0, 32, 3, 9, 8.5, 8.5, varia(marrom, 0.08));
+  pinta((x, y, z) => y > 34 && y > 28, varia(0x6e6a66, 0.06)); // boné cinza do pardal
+  pinta((x, y, z) => y <= 30 && z > 5 && Math.abs(x) < 6, varia(cinza, 0.05));
+  // bico
+  caixa(-2, 29, 11, 2, 31, 12, bico); caixa(-1, 29, 13, 1, 30, 14, bico); set(0, 29, 15, 0xc9862a);
+  // olhões
+  olho(-4.5, 33, 9, 3.2, 0x3a2414, 1); olho(4.5, 33, 9, 3.2, 0x3a2414, -1);
+  // bochechas
+  set(-7, 30, 8, 0xf29aa0); set(7, 30, 8, 0xf29aa0);
+}
+
+// ===== glitch: alguns cubinhos se soltam e flutuam =====
+const soltos = [];
+{
+  const chaves = [...vox.keys()].filter(k => { const [x, y, z] = k.split(',').map(Number); return x > 6 && y > 20 && (Math.sin(x * 3.1 + y * 7.7 + z * 1.3) > 0.55); });
+  for (const k of chaves.slice(0, 42)) { soltos.push([k, vox.get(k), glow.has(k)]); vox.delete(k); glow.delete(k); }
+}
+
+// ===== monta as malhas =====
+const grupo = new THREE.Group();
+function monta(lista, material) {
+  const geo = new THREE.BoxGeometry(U * 0.94, U * 0.94, U * 0.94);
+  const im = new THREE.InstancedMesh(geo, material, lista.length);
+  const m = new THREE.Matrix4();
+  lista.forEach(([p, c, rot], i) => { m.compose(p, rot || new THREE.Quaternion(), new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, m); im.setColorAt(i, c); });
+  im.castShadow = true; im.receiveShadow = true; grupo.add(im);
+}
+const normal = [], acesos = [];
+for (const [k, c] of vox) { const [x, y, z] = k.split(',').map(Number); (glow.has(k) ? acesos : normal).push([new THREE.Vector3(x * U, y * U + U / 2, z * U), c]); }
+soltos.forEach(([k, c, g], i) => {
+  const [x, y, z] = k.split(',').map(Number);
+  const r = a => { const h = Math.sin(i * 91.7 + a * 13.3) * 43758.5; return h - Math.floor(h); };
+  const p = new THREE.Vector3((x + 4 + r(1) * 12) * U, (y + 2 + r(2) * 10) * U, (z + r(3) * 8 - 2) * U);
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(r(4) * 3, r(5) * 3, r(6) * 3));
+  (g ? acesos : normal).push([p, c, q]);
+});
+monta(normal, new THREE.MeshStandardMaterial({ roughness: 0.7 }));
+monta(acesos, new THREE.MeshBasicMaterial({ toneMapped: false }));
+grupo.rotation.y = -0.45;
+scene.add(grupo);
+grupo.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+
+// câmera enquadrando a altura do personagem
+const box3 = new THREE.Box3().setFromObject(grupo); const alt = box3.max.y;
+const camera = new THREE.PerspectiveCamera(32, W / H, 0.1, 100);
+const sz = box3.getSize(new THREE.Vector3()); const m = Math.max(alt, sz.x * 0.85, sz.z * 0.85); const cy = (box3.min.y + box3.max.y) / 2;
+camera.position.set(0.9, cy + m * 0.3, 2.65 * m); camera.lookAt(0, cy * 0.95, 0);
+key.target.position.set(0, alt / 2, 0); scene.add(key.target);
+
+document.getElementById('rotulo').textContent = fichas[qual][0];
+document.getElementById('sub').textContent = fichas[qual][1];
+await document.fonts.ready;
+renderer.render(scene, camera);
+requestAnimationFrame(() => { renderer.render(scene, camera); window.__ready = true; });
+</script>
+</body>
+</html>
