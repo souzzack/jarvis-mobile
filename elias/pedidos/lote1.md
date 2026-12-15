@@ -56,7 +56,7 @@ O relógio também já está resolvido: a imagem extra de parede sem janela que 
 
 **Pedidos que faltam, nesta ordem:**
 
-**M1 · Máscara de cores 1** (conversa nova, anexe a base, **sem** o bloco comum)
+**M1 · Máscara de cores 1** ✅ recebida 15/12; cortinas, janela e abajur recortados da base (`camadas/`) · (conversa nova, anexe a base, **sem** o bloco comum)
 > Edite a imagem anexa. Mantenha EXATAMENTE o mesmo tamanho, enquadramento e posição de tudo. Não redesenhe nada. Apenas cubra cada objeto abaixo com uma cor chapada, uniforme, sem sombra e sem contorno, ocupando exatamente a silhueta que ele tem na imagem (incluindo o contorno escuro do desenho):
 > - cortina da esquerda: verde puro #00FF00
 > - cortina da direita: magenta puro #FF00FF
@@ -71,6 +71,7 @@ O relógio também já está resolvido: a imagem extra de parede sem janela que 
 > - a parte do cobertor que cai pela lateral da cama no canto inferior esquerdo, com o remendo, mais perto da câmera: laranja puro #FF8000
 > - escrivaninha com gavetas, cadeira, moletom pendurado e todos os objetos sobre a mesa (menos o abajur): amarelo puro #FFFF00
 > - tapete do primeiro plano: azul puro #0000FF
+> - vaso de planta sobre o peitoril da janela, com todas as folhas que pendem dele: ciano puro #00FFFF
 >
 > Todo o resto da imagem continua exatamente igual ao original.
 
