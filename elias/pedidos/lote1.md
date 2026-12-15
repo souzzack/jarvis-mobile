@@ -65,7 +65,7 @@ O relógio também já está resolvido: a imagem extra de parede sem janela que 
 >
 > Todo o resto da imagem continua exatamente igual ao original.
 
-**M2 · Máscara de cores 2** (conversa nova, anexe a base, **sem** o bloco comum)
+**M2 · Máscara de cores 2** ✅ recebida 15/12; cama, cobertor, escrivaninha, tapete e planta recortados · (conversa nova, anexe a base, **sem** o bloco comum)
 > Edite a imagem anexa. Mantenha EXATAMENTE o mesmo tamanho, enquadramento e posição de tudo. Não redesenhe nada. Apenas cubra cada objeto abaixo com uma cor chapada, uniforme, sem sombra e sem contorno, ocupando exatamente a silhueta que ele tem na imagem (incluindo o contorno escuro do desenho):
 > - cama inteira (cabeceira, travesseiro, colchão, lençol, cobertor e estrutura de madeira), EXCETO a parte do cobertor que cai na frente, no canto inferior esquerdo: vermelho puro #FF0000
 > - a parte do cobertor que cai pela lateral da cama no canto inferior esquerdo, com o remendo, mais perto da câmera: laranja puro #FF8000
