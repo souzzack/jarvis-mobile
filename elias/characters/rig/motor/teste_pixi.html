@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style></head><body>
+<script type="module">
+// Teste de fumaça do motor: malha deformável, blend aditivo, desfoque e leitura do quadro.
+import * as PIXI from './node_modules/pixi.js/dist/pixi.min.mjs';
+const app = new PIXI.Application();
+await app.init({ width: 1080, height: 1920, background: '#202337', preference: 'webgl', antialias: true, autoStart: false });
+document.body.appendChild(app.canvas);
+const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.fillStyle = (i + j) % 2 ? '#475475' : '#e9dfcf'; g.fillRect(i * 32, j * 32, 32, 32); }
+const tex = PIXI.Texture.from(c);
+const malha = new PIXI.MeshPlane({ texture: tex, verticesX: 10, verticesY: 10 }); malha.position.set(290, 700); malha.scale.set(2);
+app.stage.addChild(malha);
+const luz = new PIXI.Graphics().circle(540, 500, 220).fill({ color: 0xffd575, alpha: 0.6 }); luz.blendMode = 'add'; luz.filters = [new PIXI.BlurFilter({ strength: 40 })];
+app.stage.addChild(luz);
+window.renderFrame = (t) => { const b = malha.geometry.getBuffer('aPosition').data; for (let i = 0; i < b.length; i += 2) b[i + 1] += Math.sin(b[i] / 40 + t) * 0.6; malha.geometry.getBuffer('aPosition').update(); app.renderer.render(app.stage); };
+window.renderFrame(1); window.__ready = true;
+</script></body></html>

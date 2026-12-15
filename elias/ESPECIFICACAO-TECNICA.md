@@ -1,6 +1,13 @@
 # Elias — Especificação técnica dos recursos artísticos e do pipeline de animação
 
-Versão 1 · 15/12/2026 · série "Conversas com Deus" (título provisório)
+Versão 1.1 · 15/12/2026 · série "Conversas com Deus" (título provisório) · **aprovada pelo usuário**
+
+**Ajustes operacionais da aprovação (valem sobre o resto do documento):**
+1. Dimensões e coordenadas são **alvo de consistência**, não regra rígida: eu me adapto ao que chegar (normalizo escala e posição no pré-processamento).
+2. No Lote 1, primeiro só a **imagem-base do quarto chuvoso, sem o Elias**.
+3. As camadas do cenário só são pedidas **depois** da aprovação dessa imagem-base.
+4. A pose 1 do Elias é uma **imagem-base própria**; os isolamentos vêm só depois dela aprovada.
+5. O piloto não começa agora. O teste valida: estilo final do quarto, integração do Elias no cenário e consistência do método base + edições. Se funcionar, segue para o rig facial.
 
 **Divisão de trabalho**
 - **Arte (ChatGPT, com o usuário como ponte):** ilustrações do Elias, partes separadas, expressões, bocas, mãos, poses e cenários em camadas.
@@ -25,7 +32,7 @@ Versão 1 · 15/12/2026 · série "Conversas com Deus" (título provisório)
 | Chuva no vidro, partículas, poeira, brilho | `DisplacementFilter`, partículas próprias, *bloom* por shader |
 | Render determinístico | o relógio é avançado por quadro (`renderFrame(t)`), cada quadro vira PNG e o ffmpeg monta o vídeo |
 
-**Desempenho estimado:** o WebGL roda na CPU (SwiftShader), a cerca de 1 a 3 s por quadro em 1080×1920. Uma cena de 20 s (480 quadros) fica pronta em 15 a 25 min, em segundo plano.
+**Desempenho:** o WebGL roda na CPU (SwiftShader). No teste de fumaça (`characters/rig/motor/teste_pixi.html`: malha deformável, luz aditiva e desfoque), foram cerca de 0,12 s por quadro em 1080×1920, contando a captura. Com cenário e personagem completos, a estimativa é de 0,5 a 2 s por quadro, então uma cena de 20 s (480 quadros) fica pronta em 5 a 15 min.
 
 ### 1.2 Ferramentas de apoio (gratuitas e locais)
 - **faster-whisper** (pip): tempo de cada palavra das falas, para a sincronia labial. O estúdio já usa (`personagem/ferramentas/transcrever.py`).
