@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Vista do Elias para conferir e montar a folha. Uso: elias_vista.html?v=tres|frente|lado|costas|busto&e=neutro&p=parado&w=1080&h=1920&bg=papel -->
+<style>html, body { margin: 0; overflow: hidden; background: transparent; } canvas { display: block; }</style>
+<script type="importmap">{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { createElias, setExpr, pose } from './elias.js';
+
+const q = new URLSearchParams(location.search);
+const W = +(q.get('w') || 1080), H = +(q.get('h') || 1920), v = q.get('v') || 'tres';
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.setClearColor(0xefe6d8, 1);
+renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(q.get('bg') || '#efe6d8');
+scene.add(new THREE.HemisphereLight(0xfff4e8, 0x8a7fa0, 1.5));
+const key = new THREE.DirectionalLight(0xfff0dc, 2.2); key.position.set(-2, 4, 4); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -2, right: 2, top: 4, bottom: -1 }); key.shadow.bias = -0.0008; scene.add(key);
+const rim = new THREE.DirectionalLight(0xc9b8ff, 0.8); rim.position.set(3, 2, -3); scene.add(rim);
+const chao = new THREE.Mesh(new THREE.CircleGeometry(1.2, 48), new THREE.ShadowMaterial({ opacity: 0.18 })); chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; scene.add(chao);
+
+const el = createElias(); scene.add(el.root);
+setExpr(el, q.get('e') || 'neutro'); pose(el, q.get('p') || 'parado');
+const ry = { tres: -0.45, frente: 0, lado: -Math.PI / 2, costas: Math.PI, busto: -0.2 }[v] ?? 0;
+el.root.rotation.y = ry;
+if (q.get('hx')) el.head.rotation.x = +q.get('hx');
+if (q.get('hz')) el.head.rotation.z = +q.get('hz');
+
+const cam = new THREE.PerspectiveCamera(v === 'busto' ? 24 : 30, W / H, 0.1, 50);
+const alvo = v === 'busto' ? new THREE.Vector3(0, 2.5, 0) : new THREE.Vector3(0, 1.72, 0);
+const dist = v === 'busto' ? 4.6 : 7.0 * (H / W > 1.4 ? 1 : 1.25);
+cam.position.set(0, alvo.y + (v === 'busto' ? 0.05 : 0.15), dist); cam.lookAt(alvo);
+
+const rt = new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType });
+const composer = new EffectComposer(renderer, rt);
+composer.addPass(new RenderPass(scene, cam));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.45, 0.35, 1.0));
+composer.addPass(new OutputPass());
+composer.render();
+requestAnimationFrame(() => { composer.render(); window.__ready = true; });
+</script>
+</body>
+</html>

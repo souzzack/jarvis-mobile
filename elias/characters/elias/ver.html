@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Visualizador do Elias 2D. Uso: ver.html?e=neutro&fundo=escuro&zoom=1&cx=540&cy=960 -->
+<style>html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#1b1c22}</style></head>
+<body>
+<script type="module">
+import { desenhaElias, DEFS } from '../rig/elias2d.js';
+const q = new URLSearchParams(location.search);
+const z = +(q.get('zoom') || 1), cx = +(q.get('cx') || 540), cy = +(q.get('cy') || 960);
+const fundo = q.get('fundo') === 'papel' ? '#ebe2d2' : '#1d1e26';
+const rig = q.get('rig') ? JSON.parse(q.get('rig')) : {};
+document.body.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${DEFS}
+<radialGradient id="vinheta" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#2a2c3a"/><stop offset="1" stop-color="${fundo}"/></radialGradient>
+<rect width="1080" height="1920" fill="${q.get('fundo') === 'papel' ? fundo : 'url(#vinheta)'}"/>
+<g transform="translate(${540 - cx * z} ${960 - cy * z}) scale(${z})">${desenhaElias({ expressao: q.get('e') || 'neutro', rig })}</g>
+<rect width="1080" height="1920" filter="url(#papel)"/>
+</svg>`;
+requestAnimationFrame(() => requestAnimationFrame(() => { window.__ready = true; }));
+</script></body></html>
