@@ -13,7 +13,7 @@ Briefing completo do usuário: ver a conversa de 15/12/2026 (16 seções). Refer
 Desenho vetorial escrito em código (SVG): traço orgânico com deslocamento por ruído, contorno de espessura variável, cel shading por sombra deslocada recortada na peça e textura de papel. Sem modelagem 3D. Render com Playwright/Chromium, quadros a 24 fps, vertical 1080×1920.
 
 ## Ordem de execução (do briefing)
-1. Elias em 2D fiel ao esboço ← **em andamento**
+1. Elias em 2D fiel ao esboço (v1 em SVG reprovada; arte passa a vir do ChatGPT, ver ESPECIFICACAO-TECNICA.md)
 2. Ficha visual completa
 3. Três cenários
 4. Testes de composição
