@@ -45,6 +45,41 @@ Anexe no ChatGPT as duas fichas do Elias (`characters/elias/referencias/`) e col
 
 *(Atualizado depois da 2.1: o ChatGPT pinta o xadrez de "transparente" como parte da imagem, sem transparência real. O verde chapado eu troco por transparência aqui com precisão.)*
 
+### Mudança de método (15/12, depois das cortinas) ← **vale a partir daqui**
+As cortinas da 2.5/2.6 voltaram **redesenhadas**: as duas juntas numa imagem horizontal, de frente, compridas até o chão, com o varão e fora do lugar. Não servem para encaixar sobre a base. A conclusão: quando o ChatGPT "isola" um objeto, ele redesenha o objeto.
+
+**Novo caminho para tudo o que já aparece inteiro na base** (cortinas, janela, abajur, cama, escrivaninha, tapete): o ChatGPT **não pinta o objeto de novo**. Ele só entrega uma **máscara de cores** (a mesma imagem com cada objeto coberto por uma cor chapada). Eu uso essa máscara para recortar o objeto **direto da imagem-base aprovada**, com a pintura original pixel por pixel, e refino a borda pelo contorno do desenho. A qualidade da pintura fica garantida porque é a própria base.
+
+O ChatGPT continua pintando só o que **não existe** na base: o que fica escondido atrás dos objetos. A parede (2.1) já está feita. Falta o céu com a cidade (2.2).
+
+O relógio também já está resolvido: a imagem extra de parede sem janela que veio junto tem o mostrador sem ponteiros no lugar certo. Os ponteiros saem por diferença com a base.
+
+**Pedidos que faltam, nesta ordem:**
+
+**M1 · Máscara de cores 1** (conversa nova, anexe a base, **sem** o bloco comum)
+> Edite a imagem anexa. Mantenha EXATAMENTE o mesmo tamanho, enquadramento e posição de tudo. Não redesenhe nada. Apenas cubra cada objeto abaixo com uma cor chapada, uniforme, sem sombra e sem contorno, ocupando exatamente a silhueta que ele tem na imagem (incluindo o contorno escuro do desenho):
+> - cortina da esquerda: verde puro #00FF00
+> - cortina da direita: magenta puro #FF00FF
+> - janela (moldura, caixilhos, peitoril, vidro com tudo que se vê lá fora e o vaso de planta do peitoril): ciano puro #00FFFF
+> - abajur (base, haste e cúpula, sem o halo de luz): azul puro #0000FF
+>
+> Todo o resto da imagem continua exatamente igual ao original.
+
+**M2 · Máscara de cores 2** (conversa nova, anexe a base, **sem** o bloco comum)
+> Edite a imagem anexa. Mantenha EXATAMENTE o mesmo tamanho, enquadramento e posição de tudo. Não redesenhe nada. Apenas cubra cada objeto abaixo com uma cor chapada, uniforme, sem sombra e sem contorno, ocupando exatamente a silhueta que ele tem na imagem (incluindo o contorno escuro do desenho):
+> - cama inteira (cabeceira, travesseiro, colchão, lençol, cobertor e estrutura de madeira), EXCETO a parte do cobertor que cai na frente, no canto inferior esquerdo: vermelho puro #FF0000
+> - a parte do cobertor que cai pela lateral da cama no canto inferior esquerdo, com o remendo, mais perto da câmera: laranja puro #FF8000
+> - escrivaninha com gavetas, cadeira, moletom pendurado e todos os objetos sobre a mesa (menos o abajur): amarelo puro #FFFF00
+> - tapete do primeiro plano: azul puro #0000FF
+>
+> Todo o resto da imagem continua exatamente igual ao original.
+
+**2.2 · Céu e cidade**: como está abaixo, com o bloco comum.
+
+**2.13 e 2.14 · Abajur apagado e sem luar**: como estão abaixo, com o bloco comum.
+
+Os pedidos 2.3 a 2.12 abaixo ficam **suspensos** (substituídos pelas máscaras). Ficam no arquivo só como registro.
+
 ### Os pedidos
 
 **2.1 · Parede e fundo** (`q_05_parede`, z 6,2) ✅ recebida e recortada (`camadas/q_05_parede_v1.png`)
@@ -59,7 +94,7 @@ Anexe no ChatGPT as duas fichas do Elias (`characters/elias/referencias/`) e col
 **2.4 · Janela e moldura** (`q_03_janela`, z 6)
 > Mantenha APENAS a janela: moldura, caixilhos, peitoril, o vaso de planta sobre o peitoril e o varão das cortinas com as argolas. O vidro deve ficar transparente: sem céu, sem cidade, sem lua, sem gotas e sem reflexos. Todo o resto da imagem também fica transparente. Onde as cortinas cobriam a moldura e o varão, continue o desenho deles por baixo.
 
-**2.5 · Cortina esquerda** (`q_04_cortina_e`, z 5,8)
+**2.5 · Cortina esquerda** (`q_04_cortina_e`, z 5,8) ❌ v1 redesenhada, substituída pela máscara M1
 > Mantenha APENAS a cortina da esquerda, inteira, presa no varão (sem o varão), com as mesmas dobras e pregas. Tudo o mais fica transparente. Pinte a cortina só com a luz azul fria da janela e da noite, com bem pouco reflexo quente (o abajur fica do outro lado do quarto). Onde a planta do peitoril cobria a barra da cortina, continue o tecido por baixo.
 
 **2.6 · Cortina direita** (`q_04_cortina_d`, z 5,8)
