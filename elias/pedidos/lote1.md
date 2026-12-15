@@ -41,11 +41,13 @@ Anexe no ChatGPT as duas fichas do Elias (`characters/elias/referencias/`) e col
 **Bloco comum (colar no começo de todo pedido):**
 > Edite a imagem anexa. Ela é a imagem-base aprovada de um cenário de animação e vai ser separada em camadas. Mantenha EXATAMENTE o mesmo tamanho (1024×1536, vertical), o mesmo enquadramento, a mesma perspectiva, a mesma posição de cada objeto, o mesmo traço roxo-escuro, a mesma pintura, a mesma luz e as mesmas cores. Não redesenhe, não reposicione, não melhore nada, não mude o estilo. A camada pedida tem que se encaixar pixel a pixel sobre a imagem original. Sem texto, sem assinatura, sem marca d'água.
 >
-> Onde eu pedir "transparente": PNG com fundo transparente. Se não for possível, use verde puro #00FF00 chapado, sem sombra, sem degradê e sem borda verde no objeto.
+> Onde eu pedir "transparente": pinte essa área de verde puro #00FF00 chapado, uniforme, sem xadrez, sem sombra, sem degradê e sem borda verde no objeto.
+
+*(Atualizado depois da 2.1: o ChatGPT pinta o xadrez de "transparente" como parte da imagem, sem transparência real. O verde chapado eu troco por transparência aqui com precisão.)*
 
 ### Os pedidos
 
-**2.1 · Parede e fundo** (`q_05_parede`, z 6,2)
+**2.1 · Parede e fundo** (`q_05_parede`, z 6,2) ✅ recebida e recortada (`camadas/q_05_parede_v1.png`)
 > Mostre o quarto VAZIO, como se nunca tivesse tido móveis: remova a cama (com travesseiros e cobertor), a escrivaninha com tudo em cima, a cadeira com o moletom, o abajur, o tapete, as duas cortinas e o relógio. Complete com a mesma pintura tudo o que ficava escondido atrás deles: a parede inteira, o rodapé e o piso de madeira inteiro, inclusive embaixo da cama e da escrivaninha, seguindo as linhas das tábuas e a mesma perspectiva. Mantenha a estante da direita, o pôster da estrela, as fotos no varal, os quadrinhos da parede direita e a planta pendurada no alto à esquerda. A moldura da janela e o vidro com tudo o que se vê lá fora (céu, lua, cidade) devem ficar transparentes: deixe só o buraco da janela na parede, com o contorno exato da moldura.
 
 **2.2 · Céu e cidade** (`q_00_ceu` + `q_01_cidade`, z 50 / 30)
